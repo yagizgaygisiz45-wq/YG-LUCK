@@ -1,0 +1,357 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YG LUCKY | YG GAMES</title>
+<style>
+:root{--gold:#edbd42;--bg:#080808;--panel:#151515;--line:#303030}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:20px;border-bottom:1px solid var(--line)}
+.logo{font-size:30px;font-weight:900;letter-spacing:3px;color:var(--gold)}
+.logo span{color:white}
+header small{color:#999}
+.demo{background:#35280b;color:#f6d77c;text-align:center;padding:9px;font-size:12px}
+main{max-width:850px;margin:auto;padding:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;margin-bottom:14px}
+h2{font-size:19px;color:var(--gold);margin:0 0 14px}
+h3{margin:0 0 8px}
+p{line-height:1.5}
+.muted{color:#999;font-size:13px}
+input{width:100%;padding:13px;background:#090909;border:1px solid #444;border-radius:9px;color:white;margin:6px 0;font-size:15px}
+button{border:0;border-radius:9px;padding:12px 15px;background:linear-gradient(120deg,#f6d66e,#d99c20);font-weight:bold;color:#191000;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+.secondary{background:#292929;color:white}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{flex:1;min-width:75px;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.stat{background:#090909;border-radius:11px;padding:15px;text-align:center;color:#aaa}
+.stat strong{display:block;color:var(--gold);font-size:25px;margin-top:7px}
+.gold{color:var(--gold);font-weight:bold}
+.hidden{display:none!important}
+.full{width:100%;margin-top:8px}
+.task{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid #333}
+.task:last-child{border:0}
+.task p{margin:5px 0;color:#999;font-size:12px}
+.gamebox{background:#090909;border:1px solid #333;border-radius:12px;padding:14px;text-align:center;margin-top:10px}
+#targetArea{height:210px;position:relative;background:#111;border-radius:10px;margin:12px 0;overflow:hidden}
+#target{position:absolute;width:48px;height:48px;border-radius:50%;padding:0;background:var(--gold);display:none}
+.memoryGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
+.memoryGrid button{height:58px;font-size:22px;background:#292929;color:white}
+.memoryGrid button.open{background:#6b5018}
+.number{font-size:28px;color:var(--gold);letter-spacing:5px}
+footer{text-align:center;color:#777;padding:22px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">YG <span>LUCKY</span></div>
+ <small>YOUR LUCK. YOUR REWARDS. · YG GAMES</small>
+</header>
+<div class="demo">DEMO MODU AKTİF · Gerçek para veya oyun parası kullanılmaz.</div>
+
+<main>
+<section id="auth">
+ <div class="card">
+  <h2>YG LUCKY'YE KATIL</h2>
+  <p class="muted">Demo hesabı oluştur. Gerçek e-posta veya şifre kullanma.</p>
+  <input id="nameInput" maxlength="18" placeholder="Kullanıcı adı">
+  <input id="emailInput" type="email" placeholder="Test e-postası (ornek@example.com)">
+  <button class="full" onclick="register()">HESAP OLUŞTUR</button>
+  <p class="muted">Demo hesapları yalnızca bu cihazın tarayıcısında saklanır. Bu sistem gerçek kimlik doğrulaması değildir.</p>
+  <div id="authMsg" class="muted"></div>
+ </div>
+</section>
+
+<section id="app" class="hidden">
+ <div class="card">
+  <h2>HOŞ GELDİN, <span id="welcome"></span></h2>
+  <div class="stats">
+   <div class="stat">YG COIN<strong id="coins">0</strong></div>
+   <div class="stat">SEVİYE<strong id="level">Başlangıç</strong></div>
+  </div>
+ </div>
+
+ <div class="tabs">
+  <button onclick="page('home')">Ana Sayfa</button>
+  <button onclick="page('games')">Mini Oyunlar</button>
+  <button onclick="page('tasks')">Görevler</button>
+  <button onclick="page('rank')">Sıralama</button>
+  <button onclick="page('profile')">Profil</button>
+ </div>
+
+ <section id="homePage">
+  <div class="card">
+   <h2>GÜNLÜK ÖDÜL</h2>
+   <p>Her gün giriş yaparak <b class="gold">10 YG Coin</b> kazan.</p>
+   <button id="dailyBtn" onclick="daily()">GÜNLÜK ÖDÜLÜ AL</button>
+   <p class="muted" id="dailyInfo"></p>
+  </div>
+  <div class="card">
+   <h2>YG LUCKY</h2>
+   <p>Mini oyunları oyna, görevlerini tamamla ve sanal YG Coin biriktir.</p>
+   <p class="muted">YG Coin'in bu sürümde nakit değeri yoktur. Gerçek oyun paralarına çevrilemez.</p>
+  </div>
+ </section>
+
+ <section id="gamesPage" class="hidden">
+  <div class="card">
+   <h2>MİNİ OYUN MERKEZİ</h2>
+   <p class="muted">Her oyundan günde en fazla 3 kez ödül kazanabilirsin.</p>
+   <div class="gamebox">
+    <h3>🎯 ALTIN HEDEF</h3>
+    <p class="muted">Hedefe 5 kez dokun. Ödül: 8 YG Coin.</p>
+    <div id="targetArea"><button id="target" onclick="hitTarget()"></button></div>
+    <p id="targetInfo">Başlamak için düğmeye bas.</p>
+    <button id="targetStart" onclick="startTarget()">OYNA</button>
+   </div>
+   <div class="gamebox">
+    <h3>🧠 HAFIZA OYUNU</h3>
+    <p class="muted">Aynı sembolleri eşleştir. Ödül: 10 YG Coin.</p>
+    <div id="memoryGrid" class="memoryGrid"></div>
+    <p id="memoryInfo">Oyunu başlat ve eşleşmeleri bul.</p>
+    <button onclick="startMemory()">YENİ OYUN</button>
+   </div>
+   <div class="gamebox">
+    <h3>🔢 SAYI AVI</h3>
+    <p class="muted">1 ile 10 arasında gizli sayıyı bul. Ödül: 5 YG Coin.</p>
+    <div class="number">?</div>
+    <input id="guessInput" type="number" min="1" max="10" placeholder="Tahminin">
+    <button onclick="guess()">TAHMİN ET</button>
+    <p id="guessInfo">Yeni oyun başlat.</p>
+    <button class="secondary" onclick="startGuess()">YENİ SAYI</button>
+   </div>
+  </div>
+ </section>
+
+ <section id="tasksPage" class="hidden">
+  <div class="card">
+   <h2>GÖREVLER</h2>
+   <div class="task">
+    <div><b>Günlük giriş</b><p>Her gün giriş yap.</p><span class="gold">+10 YG</span></div>
+    <button id="taskDaily" onclick="daily()">AL</button>
+   </div>
+   <div class="task">
+    <div><b>Profil görevi</b><p>Profil ödülünü bir kez al.</p><span class="gold">+25 YG</span></div>
+    <button id="taskProfile" onclick="profileReward()">AL</button>
+   </div>
+   <div class="task">
+    <div><b>Haftalık görev</b><p>Her hafta bir kez ödül al.</p><span class="gold">+50 YG</span></div>
+    <button id="taskWeekly" onclick="weekly()">AL</button>
+   </div>
+  </div>
+ </section>
+
+ <section id="rankPage" class="hidden">
+  <div class="card">
+   <h2>OYUNCU SIRALAMASI</h2>
+   <div id="ranking"></div>
+   <p class="muted">Demo sıralaması yalnızca bu cihazdaki hesapları gösterir.</p>
+  </div>
+ </section>
+
+ <section id="profilePage" class="hidden">
+  <div class="card">
+   <h2>PROFİLİM</h2>
+   <p>Kullanıcı: <b id="profileName"></b></p>
+   <p>E-posta: <b id="profileEmail"></b></p>
+   <p>YG Coin: <b class="gold" id="profileCoins"></b></p>
+   <p>XP: <b id="profileXP"></b></p>
+   <button class="secondary full" onclick="logout()">ÇIKIŞ YAP</button>
+  </div>
+ </section>
+</section>
+</main>
+<footer>YG LUCKY © 2026 · YG GAMES</footer>
+
+<script>
+const KEY="yglucky_demo_11";
+const SESSION="yglucky_session_11";
+let users=JSON.parse(localStorage.getItem(KEY)||"{}");
+let email=localStorage.getItem(SESSION)||"";
+let targetHits=0,targetActive=false;
+let memoryCards=[],memoryOpen=[],memoryMatches=0;
+let secret=0,guessActive=false;
+
+function save(){localStorage.setItem(KEY,JSON.stringify(users))}
+function me(){return users[email]}
+function today(){return new Date().toLocaleDateString("en-CA")}
+function week(){
+ const d=new Date(),start=new Date(d.getFullYear(),0,1);
+ return d.getFullYear()+"-"+Math.ceil((((d-start)/86400000)+start.getDay()+1)/7);
+}
+function msg(t){document.getElementById("authMsg").textContent=t}
+function register(){
+ const name=document.getElementById("nameInput").value.trim();
+ const mail=document.getElementById("emailInput").value.trim().toLowerCase();
+ if(name.length<3)return msg("Kullanıcı adı en az 3 karakter olmalı.");
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail))return msg("Geçerli e-posta biçimi yazmalısın.");
+ if(users[mail])return msg("Bu test hesabı zaten kayıtlı.");
+ users[mail]={name,coins:0,xp:0,daily:"",weekly:"",profile:false,games:{}};
+ save();email=mail;localStorage.setItem(SESSION,email);start();
+}
+function start(){
+ document.getElementById("auth").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ render();page("home");
+}
+function logout(){
+ email="";localStorage.removeItem(SESSION);
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("auth").classList.remove("hidden");
+}
+function reward(coins,xp=coins){
+ me().coins+=coins;me().xp+=xp;save();render();
+}
+function level(x){
+ if(x>=1500)return "Efsane";
+ if(x>=700)return "Uzman";
+ if(x>=300)return "Gelişmiş";
+ if(x>=100)return "Oyuncu";
+ return "Başlangıç";
+}
+function daily(){
+ if(me().daily===today())return;
+ me().daily=today();reward(10);
+}
+function weekly(){
+ if(me().weekly===week())return;
+ me().weekly=week();reward(50);
+}
+function profileReward(){
+ if(me().profile)return;
+ me().profile=true;reward(25);
+}
+function gameCount(id){return me().games[id+"_"+today()]||0}
+function gameReward(id,coins){
+ let key=id+"_"+today();
+ if(gameCount(id)>=3){alert("Bu oyunun günlük ödül sınırına ulaştın.");return false}
+ me().games[key]=gameCount(id)+1;
+ reward(coins);
+ return true;
+}
+function render(){
+ let u=me();if(!u)return;
+ document.getElementById("welcome").textContent=u.name.toUpperCase();
+ document.getElementById("coins").textContent=u.coins;
+ document.getElementById("level").textContent=level(u.xp);
+ document.getElementById("profileName").textContent=u.name;
+ document.getElementById("profileEmail").textContent=email;
+ document.getElementById("profileCoins").textContent=u.coins+" YG";
+ document.getElementById("profileXP").textContent=u.xp;
+ let done=u.daily===today();
+ document.getElementById("dailyBtn").disabled=done;
+ document.getElementById("dailyBtn").textContent=done?"BUGÜN ALINDI":"10 YG COIN AL";
+ document.getElementById("dailyInfo").textContent=done?"Bugünkü ödülünü aldın.":"Günlük ödülün seni bekliyor.";
+ document.getElementById("taskDaily").disabled=done;
+ document.getElementById("taskDaily").textContent=done?"ALINDI":"AL";
+ document.getElementById("taskProfile").disabled=u.profile;
+ document.getElementById("taskProfile").textContent=u.profile?"ALINDI":"AL";
+ let w=u.weekly===week();
+ document.getElementById("taskWeekly").disabled=w;
+ document.getElementById("taskWeekly").textContent=w?"ALINDI":"AL";
+ renderRank();
+}
+function renderRank(){
+ let arr=Object.values(users).sort((a,b)=>b.coins-a.coins).slice(0,10);
+ document.getElementById("ranking").innerHTML=arr.map((u,i)=>
+ `<p>${i+1}. <b>${safe(u.name)}</b><span style="float:right" class="gold">${u.coins} YG</span></p>`
+ ).join("");
+}
+function safe(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function page(p){
+ ["home","games","tasks","rank","profile"].forEach(x=>
+ document.getElementById(x+"Page").classList.toggle("hidden",x!==p));
+}
+function startTarget(){
+ if(gameCount("target")>=3)return alert("Bugünkü hedef oyunu ödül hakkın bitti.");
+ targetHits=0;targetActive=true;
+ document.getElementById("targetStart").disabled=true;
+ document.getElementById("targetInfo").textContent="Hedefe dokun: 0 / 5";
+ moveTarget();
+}
+function moveTarget(){
+ let t=document.getElementById("target"),area=document.getElementById("targetArea");
+ t.style.display="block";
+ t.style.left=Math.random()*(area.clientWidth-50)+"px";
+ t.style.top=Math.random()*(area.clientHeight-50)+"px";
+}
+function hitTarget(){
+ if(!targetActive)return;
+ targetHits++;
+ if(targetHits>=5){
+  targetActive=false;
+  document.getElementById("target").style.display="none";
+  document.getElementById("targetInfo").textContent="Tebrikler! 8 YG Coin kazandın.";
+  document.getElementById("targetStart").disabled=false;
+  gameReward("target",8);
+ }else{
+  document.getElementById("targetInfo").textContent="Hedefe dokun: "+targetHits+" / 5";
+  moveTarget();
+ }
+}
+function startMemory(){
+ if(gameCount("memory")>=3)return alert("Bugünkü hafıza oyunu ödül hakkın bitti.");
+ let icons=["🌟","🍀","💎","👑","🌟","🍀","💎","👑"];
+ memoryCards=icons.sort(()=>Math.random()-.5);
+ memoryOpen=[];memoryMatches=0;
+ let grid=document.getElementById("memoryGrid");
+ grid.innerHTML="";
+ memoryCards.forEach((v,i)=>{
+  let b=document.createElement("button");
+  b.textContent="?";b.dataset.index=i;
+  b.onclick=()=>flipCard(i,b);
+  grid.appendChild(b);
+ });
+ document.getElementById("memoryInfo").textContent="Eşleşmeleri bul!";
+}
+function flipCard(i,b){
+ if(b.classList.contains("open")||memoryOpen.length===2)return;
+ b.textContent=memoryCards[i];b.classList.add("open");
+ memoryOpen.push({i,b});
+ if(memoryOpen.length===2){
+  let [a,c]=memoryOpen;
+  if(memoryCards[a.i]===memoryCards[c.i]){
+   memoryMatches++;memoryOpen=[];
+   if(memoryMatches===4){
+    document.getElementById("memoryInfo").textContent="Harika! 10 YG Coin kazandın.";
+    gameReward("memory",10);
+   }
+  }else{
+   setTimeout(()=>{
+    a.b.textContent="?";c.b.textContent="?";
+    a.b.classList.remove("open");c.b.classList.remove("open");
+    memoryOpen=[];
+   },650);
+  }
+ }
+}
+function startGuess(){
+ if(gameCount("guess")>=3)return alert("Bugünkü sayı avı ödül hakkın bitti.");
+ secret=Math.floor(Math.random()*10)+1;
+ guessActive=true;
+ document.getElementById("guessInput").value="";
+ document.getElementById("guessInfo").textContent="1 ile 10 arasında tahmin et.";
+}
+function guess(){
+ if(!guessActive)return document.getElementById("guessInfo").textContent="Önce yeni oyun başlat.";
+ let n=Number(document.getElementById("guessInput").value);
+ if(!Number.isInteger(n)||n<1||n>10)return document.getElementById("guessInfo").textContent="1 ile 10 arasında sayı gir.";
+ if(n===secret){
+  guessActive=false;
+  document.getElementById("guessInfo").textContent="Doğru! 5 YG Coin kazandın.";
+  gameReward("guess",5);
+ }else{
+  document.getElementById("guessInfo").textContent=n<secret?"Daha büyük bir sayı dene.":"Daha küçük bir sayı dene.";
+ }
+}
+if(email&&users[email])start();
+else{email="";localStorage.removeItem(SESSION)}
+</script>
+</body>
+  </html>
+  
