@@ -42,6 +42,9 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .memoryGrid button{height:58px;font-size:22px;background:#292929;color:white}
 .memoryGrid button.open{background:#6b5018}
 .number{font-size:28px;color:var(--gold);letter-spacing:5px}
+.authTabs{display:flex;gap:8px;margin-bottom:14px}
+.authTabs button{flex:1}
+.notice{padding:10px;background:#242014;border-radius:8px;color:#f6d77c;margin-top:12px;font-size:13px}
 footer{text-align:center;color:#777;padding:22px;font-size:12px}
 </style>
 </head>
@@ -56,12 +59,26 @@ footer{text-align:center;color:#777;padding:22px;font-size:12px}
 <section id="auth">
  <div class="card">
   <h2>YG LUCKY'YE KATIL</h2>
-  <p class="muted">Demo hesabı oluştur. Gerçek e-posta veya şifre kullanma.</p>
-  <input id="nameInput" maxlength="18" placeholder="Kullanıcı adı">
-  <input id="emailInput" type="email" placeholder="Test e-postası (ornek@example.com)">
-  <button class="full" onclick="register()">HESAP OLUŞTUR</button>
-  <p class="muted">Demo hesapları yalnızca bu cihazın tarayıcısında saklanır. Bu sistem gerçek kimlik doğrulaması değildir.</p>
+  <div class="authTabs">
+   <button id="loginTab" onclick="showAuth('login')">GİRİŞ YAP</button>
+   <button id="registerTab" class="secondary" onclick="showAuth('register')">KAYIT OL</button>
+  </div>
+
+  <div id="loginForm">
+   <p class="muted">Daha önce oluşturduğun demo hesabına gir.</p>
+   <input id="loginEmail" type="email" placeholder="E-posta adresin">
+   <button class="full" onclick="login()">GİRİŞ YAP</button>
+  </div>
+
+  <div id="registerForm" class="hidden">
+   <p class="muted">Yeni bir demo hesabı oluştur.</p>
+   <input id="nameInput" maxlength="18" placeholder="Kullanıcı adı">
+   <input id="emailInput" type="email" placeholder="Test e-postası">
+   <button class="full" onclick="register()">HESAP OLUŞTUR</button>
+  </div>
+
   <div id="authMsg" class="muted"></div>
+  <div class="notice">Demo sürümünde giriş yalnızca kayıtlı e-posta adresiyle yapılır. Bu gerçek kimlik doğrulaması değildir. Gerçek şifre veya özel hesap bilgisi kullanma.</div>
  </div>
 </section>
 
@@ -99,7 +116,7 @@ footer{text-align:center;color:#777;padding:22px;font-size:12px}
  <section id="gamesPage" class="hidden">
   <div class="card">
    <h2>MİNİ OYUN MERKEZİ</h2>
-   <p class="muted">Her oyundan günde en fazla 3 kez ödül kazanabilirsin.</p>
+   <p class="muted">Demo sürümünde her oyundan günde en fazla 3 ödül.</p>
    <div class="gamebox">
     <h3>🎯 ALTIN HEDEF</h3>
     <p class="muted">Hedefe 5 kez dokun. Ödül: 8 YG Coin.</p>
@@ -169,28 +186,52 @@ footer{text-align:center;color:#777;padding:22px;font-size:12px}
 <script>
 const KEY="yglucky_demo_11";
 const SESSION="yglucky_session_11";
-let users=JSON.parse(localStorage.getItem(KEY)||"{}");
+let users={};
+try{users=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){users={};}
 let email=localStorage.getItem(SESSION)||"";
 let targetHits=0,targetActive=false;
 let memoryCards=[],memoryOpen=[],memoryMatches=0;
 let secret=0,guessActive=false;
 
-function save(){localStorage.setItem(KEY,JSON.stringify(users))}
-function me(){return users[email]}
-function today(){return new Date().toLocaleDateString("en-CA")}
+function save(){localStorage.setItem(KEY,JSON.stringify(users));}
+function me(){return users[email];}
+function today(){return new Date().toLocaleDateString("en-CA");}
 function week(){
  const d=new Date(),start=new Date(d.getFullYear(),0,1);
  return d.getFullYear()+"-"+Math.ceil((((d-start)/86400000)+start.getDay()+1)/7);
 }
-function msg(t){document.getElementById("authMsg").textContent=t}
+function msg(t){document.getElementById("authMsg").textContent=t;}
+function showAuth(which){
+ const login=which==="login";
+ document.getElementById("loginForm").classList.toggle("hidden",!login);
+ document.getElementById("registerForm").classList.toggle("hidden",login);
+ document.getElementById("loginTab").classList.toggle("secondary",!login);
+ document.getElementById("registerTab").classList.toggle("secondary",login);
+ msg("");
+}
+function validEmail(mail){
+ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail);
+}
 function register(){
  const name=document.getElementById("nameInput").value.trim();
  const mail=document.getElementById("emailInput").value.trim().toLowerCase();
  if(name.length<3)return msg("Kullanıcı adı en az 3 karakter olmalı.");
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail))return msg("Geçerli e-posta biçimi yazmalısın.");
- if(users[mail])return msg("Bu test hesabı zaten kayıtlı.");
+ if(!validEmail(mail))return msg("Geçerli bir e-posta biçimi yazmalısın.");
+ if(users[mail])return msg("Bu test hesabı zaten kayıtlı. Giriş Yap sekmesini kullan.");
  users[mail]={name,coins:0,xp:0,daily:"",weekly:"",profile:false,games:{}};
- save();email=mail;localStorage.setItem(SESSION,email);start();
+ save();
+ enterAccount(mail);
+}
+function login(){
+ const mail=document.getElementById("loginEmail").value.trim().toLowerCase();
+ if(!validEmail(mail))return msg("Geçerli bir e-posta biçimi yaz.");
+ if(!users[mail])return msg("Bu e-posta ile kayıtlı demo hesabı bulunamadı. Önce Kayıt Ol.");
+ enterAccount(mail);
+}
+function enterAccount(mail){
+ email=mail;
+ localStorage.setItem(SESSION,email);
+ start();
 }
 function start(){
  document.getElementById("auth").classList.add("hidden");
@@ -198,9 +239,13 @@ function start(){
  render();page("home");
 }
 function logout(){
- email="";localStorage.removeItem(SESSION);
+ email="";
+ localStorage.removeItem(SESSION);
+ targetActive=false;guessActive=false;
  document.getElementById("app").classList.add("hidden");
  document.getElementById("auth").classList.remove("hidden");
+ document.getElementById("loginEmail").value="";
+ showAuth("login");
 }
 function reward(coins,xp=coins){
  me().coins+=coins;me().xp+=xp;save();render();
@@ -224,10 +269,10 @@ function profileReward(){
  if(me().profile)return;
  me().profile=true;reward(25);
 }
-function gameCount(id){return me().games[id+"_"+today()]||0}
+function gameCount(id){return me().games[id+"_"+today()]||0;}
 function gameReward(id,coins){
  let key=id+"_"+today();
- if(gameCount(id)>=3){alert("Bu oyunun günlük ödül sınırına ulaştın.");return false}
+ if(gameCount(id)>=3){alert("Bu oyunun günlük ödül sınırına ulaştın.");return false;}
  me().games[key]=gameCount(id)+1;
  reward(coins);
  return true;
@@ -350,8 +395,10 @@ function guess(){
  }
 }
 if(email&&users[email])start();
-else{email="";localStorage.removeItem(SESSION)}
+else{
+ email="";
+ localStorage.removeItem(SESSION);
+}
 </script>
 </body>
-  </html>
-  
+</html>
